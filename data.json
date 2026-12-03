@@ -12,7 +12,20 @@
   "hours": ""
  },
  "notices": [],
- "offers": [],
+ "offers": [
+  {
+   "id": "mx7i95fyuyll",
+   "active": true,
+   "image": "images/up-mx7ih2mmlyof.jpg",
+   "title": "ফুচকা চ্যালেঞ্জ",
+   "show": "popup",
+   "text": "",
+   "price": 250,
+   "oldPrice": 230,
+   "start": "",
+   "end": ""
+  }
+ ],
  "blocks": [],
  "categories": [
   {
