@@ -1,0 +1,482 @@
+{
+ "shop": {
+  "name": "কিছুক্ষণ আপ্যায়ন",
+  "sub": "ফুড কর্নার",
+  "address": "জলিলপুর বটতলা, মহেশপুর।",
+  "tagline": "ভালো খাবার ভালো সময়!",
+  "footer": "খাবারে কিছুক্ষণ ভালো লাগুক... আবার আসবেন",
+  "phone": "",
+  "whatsapp": "",
+  "facebook": "",
+  "map": "",
+  "hours": ""
+ },
+ "notices": [],
+ "offers": [],
+ "blocks": [],
+ "categories": [
+  {
+   "id": "package",
+   "name": "প্যাকেজ",
+   "active": true
+  },
+  {
+   "id": "tea",
+   "name": "চা",
+   "active": true
+  },
+  {
+   "id": "coffee",
+   "name": "কফি",
+   "active": true
+  },
+  {
+   "id": "lassi",
+   "name": "লাচ্ছি",
+   "active": true
+  },
+  {
+   "id": "shake",
+   "name": "শেক ও জুস",
+   "active": true
+  },
+  {
+   "id": "sharbat",
+   "name": "শরবত",
+   "active": true
+  },
+  {
+   "id": "chira",
+   "name": "দই চিড়া মাখা",
+   "active": true
+  },
+  {
+   "id": "egg",
+   "name": "সিদ্ধ ডিম",
+   "active": true
+  },
+  {
+   "id": "fuchka",
+   "name": "ফুচকা",
+   "active": true
+  },
+  {
+   "id": "chotpoti",
+   "name": "চটপটি",
+   "active": true
+  },
+  {
+   "id": "faluda",
+   "name": "ফালুদা",
+   "active": true
+  },
+  {
+   "id": "burger",
+   "name": "বার্গার",
+   "active": true
+  },
+  {
+   "id": "tikia",
+   "name": "টিকিয়া",
+   "active": true
+  }
+ ],
+ "products": [
+  {
+   "id": "p01",
+   "cat": "package",
+   "name": "পোড়া পাউরুটি + দুধ চা প্যাকেজ",
+   "price": 35,
+   "oldPrice": null,
+   "image": "images/p01.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p02",
+   "cat": "package",
+   "name": "মালাই চা + পোড়া পাউরুটি প্যাকেজ",
+   "price": 45,
+   "oldPrice": null,
+   "image": "images/p02.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p03",
+   "cat": "tea",
+   "name": "লাল চা",
+   "price": 10,
+   "oldPrice": null,
+   "image": "images/p03.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p04",
+   "cat": "tea",
+   "name": "লেবু চা",
+   "price": 15,
+   "oldPrice": null,
+   "image": "images/p04.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p05",
+   "cat": "tea",
+   "name": "গ্রিন টি",
+   "price": 15,
+   "oldPrice": null,
+   "image": "images/p05.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p06",
+   "cat": "tea",
+   "name": "তেতুল চা",
+   "price": 15,
+   "oldPrice": null,
+   "image": "images/p06.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p07",
+   "cat": "coffee",
+   "name": "কোল্ড কফি",
+   "price": 40,
+   "oldPrice": null,
+   "image": "images/p07.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p08",
+   "cat": "coffee",
+   "name": "কোল্ড কফি স্পেশাল",
+   "price": 80,
+   "oldPrice": null,
+   "image": "images/p08.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p09",
+   "cat": "coffee",
+   "name": "হট কফি",
+   "price": 30,
+   "oldPrice": null,
+   "image": "images/p09.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p10",
+   "cat": "coffee",
+   "name": "ব্ল্যাক কফি",
+   "price": 15,
+   "oldPrice": null,
+   "image": "images/p10.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p11",
+   "cat": "lassi",
+   "name": "দই লাচ্ছি",
+   "price": 40,
+   "oldPrice": null,
+   "image": "images/p11.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p12",
+   "cat": "lassi",
+   "name": "ম্যাংগো লাচ্ছি",
+   "price": 60,
+   "oldPrice": null,
+   "image": "images/p12.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p13",
+   "cat": "shake",
+   "name": "ম্যাংগো শেক",
+   "price": 50,
+   "oldPrice": null,
+   "image": "images/p13.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p14",
+   "cat": "shake",
+   "name": "চকলেট মিল্ক শেক",
+   "price": 70,
+   "oldPrice": null,
+   "image": "images/p14.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p15",
+   "cat": "shake",
+   "name": "ড্রাগন জুস",
+   "price": 60,
+   "oldPrice": null,
+   "image": "images/p15.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p16",
+   "cat": "shake",
+   "name": "এনার্জি বুস্টার বানানা জুস",
+   "price": 120,
+   "oldPrice": null,
+   "image": "images/p16.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p17",
+   "cat": "sharbat",
+   "name": "লেবুর শরবত",
+   "price": 15,
+   "oldPrice": null,
+   "image": "images/p17.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p18",
+   "cat": "sharbat",
+   "name": "ম্যাংগো ট্যাংক",
+   "price": 20,
+   "oldPrice": null,
+   "image": "images/p18.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p19",
+   "cat": "sharbat",
+   "name": "মেরেন্ডা শরবত",
+   "price": 25,
+   "oldPrice": null,
+   "image": "images/p19.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p20",
+   "cat": "sharbat",
+   "name": "মিন্ট লেমন",
+   "price": 30,
+   "oldPrice": null,
+   "image": "images/p20.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p21",
+   "cat": "chira",
+   "name": "দই চিড়া মাখা",
+   "price": 30,
+   "oldPrice": null,
+   "image": "images/p21.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p22",
+   "cat": "chira",
+   "name": "স্পেশাল দই চিড়া মাখা",
+   "price": 50,
+   "oldPrice": null,
+   "image": "images/p22.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p23",
+   "cat": "egg",
+   "name": "সিদ্ধ ডিম",
+   "price": 25,
+   "oldPrice": null,
+   "image": "images/p23.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p24",
+   "cat": "fuchka",
+   "name": "রেগুলার ফুচকা",
+   "price": 50,
+   "oldPrice": null,
+   "image": "images/p24.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p25",
+   "cat": "fuchka",
+   "name": "দই ফুচকা",
+   "price": 90,
+   "oldPrice": null,
+   "image": "images/p25.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p26",
+   "cat": "chotpoti",
+   "name": "চটপটি হাফ ডিম",
+   "price": 30,
+   "oldPrice": null,
+   "image": "images/p26.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p27",
+   "cat": "chotpoti",
+   "name": "শাহি চটপটি ফুল ডিম",
+   "price": 60,
+   "oldPrice": null,
+   "image": "images/p27.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p28",
+   "cat": "faluda",
+   "name": "ফালুদা",
+   "price": 120,
+   "oldPrice": null,
+   "image": "images/p28.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p29",
+   "cat": "burger",
+   "name": "মিনি বার্গার",
+   "price": 20,
+   "oldPrice": null,
+   "image": "images/p29.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p30",
+   "cat": "burger",
+   "name": "বার্গার",
+   "price": 30,
+   "oldPrice": null,
+   "image": "images/p30.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p31",
+   "cat": "burger",
+   "name": "স্পেশাল বার্গার",
+   "price": 90,
+   "oldPrice": null,
+   "image": "images/p31.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p32",
+   "cat": "tikia",
+   "name": "টিকিয়া",
+   "price": 10,
+   "oldPrice": null,
+   "image": "images/p32.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  },
+  {
+   "id": "p33",
+   "cat": "tikia",
+   "name": "স্পেশাল টিকিয়া",
+   "price": 40,
+   "oldPrice": null,
+   "image": "images/p33.jpg",
+   "desc": "",
+   "badge": "",
+   "active": true,
+   "soldOut": false
+  }
+ ]
+}

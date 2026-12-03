@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>কিছুক্ষণ আপ্যায়ন - ডিজিটাল মেনু</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#101010;--card:#1b1b1b;--line:#333;--y:#ffc928;--g:#46b84c;--t:#fff;--m:#b9b9b9}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--t);font-family:'Hind Siliguri','Noto Sans Bengali',sans-serif;line-height:1.45}
+.wrap{max-width:760px;margin:auto;padding:0 14px}
+header{text-align:center;padding:22px 0 14px}
+.logo{width:92px;height:92px;border-radius:50%;background:#fff;color:#111;border:5px solid var(--g);margin:0 auto 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:14px;line-height:1.2}
+h1{font-size:clamp(28px,8vw,44px);line-height:1.25}h1 span{color:var(--y)}
+.sub{font-weight:600;font-size:18px}.addr{color:var(--m);margin-top:4px}.tag{color:var(--y);font-weight:600}
+.links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.links a{color:var(--t);text-decoration:none;border:1px solid var(--line);border-radius:30px;padding:7px 16px;font-weight:600}
+.notice{background:var(--g);color:#07200a;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-weight:600;white-space:pre-line}
+h2{display:inline-block;background:var(--y);color:#111;font-size:20px;padding:4px 30px 4px 16px;border-radius:12px 0 0 0;clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%)}
+section{margin:22px 0;scroll-margin-top:118px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:0 14px 14px 14px;padding:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.item{text-align:center;position:relative;display:flex;flex-direction:column;align-items:center}
+.pic{width:100%;max-width:150px;aspect-ratio:1;border-radius:16px;background:#fff;object-fit:cover;cursor:zoom-in}
+.nopic{display:flex;align-items:center;justify-content:center;font-size:44px;cursor:default}
+.name{font-weight:600;margin-top:7px}.desc{color:var(--m);font-size:13px}
+.price{color:var(--y);font-weight:700;font-size:21px;margin-top:auto}
+del{color:#888;font-size:15px;margin-right:6px;font-weight:500}
+.badge{position:absolute;top:6px;left:6px;background:#e5322d;border-radius:20px;padding:1px 10px;font-size:12px;font-weight:700}
+.sold .pic{filter:grayscale(1);opacity:.45}.sold .badge{background:#555}
+nav{position:sticky;top:0;z-index:5;background:rgba(16,16,16,.96);padding:10px 0;border-bottom:1px solid var(--line)}
+input{width:100%;font:inherit;background:var(--card);color:var(--t);border:1px solid var(--line);border-radius:30px;padding:9px 16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-top:9px;scrollbar-width:none}
+.chips a{white-space:nowrap;color:var(--t);text-decoration:none;border:1px solid var(--line);border-radius:30px;padding:4px 14px;font-weight:500}
+.chips a:active{background:var(--y);color:#111}
+.offers{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.offer{flex:0 0 100%;scroll-snap-align:start;background:linear-gradient(140deg,#3a2c00,#1b1b1b);border:2px solid var(--y);border-radius:16px;overflow:hidden}
+.offers.many .offer{flex-basis:86%}
+.offer img{width:100%;display:block;max-height:420px;object-fit:contain;background:#000;cursor:zoom-in}
+.offer div{padding:12px 15px;white-space:pre-line}.offer h3{color:var(--y);font-size:22px}
+.offer small{color:var(--m);display:block}
+.block{margin:16px 0}.block h3{color:var(--y);margin-bottom:6px}
+.block img{width:100%;display:block;border-radius:14px;cursor:zoom-in}
+.block iframe{width:100%;border:0;display:block;border-radius:14px;background:#fff;height:120px}
+footer{text-align:center;padding:26px 0 40px;color:var(--m)}footer b{display:block;color:var(--g);letter-spacing:3px;margin-top:10px}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:16px;z-index:20;cursor:zoom-out}
+#zoom img{max-width:100%;max-height:100%;border-radius:12px;background:#fff}
+.preview{background:#e5322d;text-align:center;padding:6px;font-weight:600}
+.empty{text-align:center;color:var(--m);padding:40px 0}
+</style>
+</head>
+<body>
+<div id="app"><p class="empty">মেনু লোড হচ্ছে...</p></div>
+<div id="zoom"><img alt=""></div>
+<script src="common.js"></script>
+<script>
+const preview = new URLSearchParams(location.search).has('preview');
+let DATA, lastText = '';
+
+const img = (src, cls, alt) => `<img class="${cls}" src="${esc(src)}" alt="${esc(alt)}" loading="lazy" data-zoom>`;
+
+function productCard(p) {
+  return `<article class="item ${p.soldOut ? 'sold' : ''}">
+    ${p.soldOut ? '<span class="badge">শেষ হয়ে গেছে</span>' : p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}
+    ${p.image ? img(p.image, 'pic', p.name) : '<div class="pic nopic">🍽️</div>'}
+    <div class="name">${esc(p.name)}</div>${p.desc ? `<div class="desc">${esc(p.desc)}</div>` : ''}
+    <div class="price">${p.oldPrice ? `<del>${bn(p.oldPrice)}</del>` : ''}${bn(p.price)} টাকা</div></article>`;
+}
+
+function blocksHtml(pos) {
+  return DATA.blocks.map((b, i) => ({b, i})).filter(x => isLive(x.b) && (x.b.position || 'top') === pos).map(({b, i}) => {
+    const title = b.title ? `<h3>${esc(b.title)}</h3>` : '';
+    if (b.type === 'html') return `<div class="block">${title}<iframe data-block="${i}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" title="${esc(b.title || 'আপডেট')}"></iframe></div>`;
+    if (!b.image) return '';
+    const pic = `<img src="${esc(b.image)}" alt="${esc(b.title)}"`;
+    return `<div class="block">${title}${safeUrl(b.link) ? `<a href="${esc(safeUrl(b.link))}" target="_blank" rel="noopener">${pic}></a>` : `${pic} data-zoom>`}</div>`;
+  }).join('');
+}
+
+// HTML ব্লক আলাদা স্যান্ডবক্সে চলে, তাই মূল পেজ নষ্ট করতে পারে না
+function fillFrames() {
+  document.querySelectorAll('iframe[data-block]').forEach(f => {
+    const i = f.dataset.block;
+    f.srcdoc = `<!doctype html><meta charset="utf-8"><base href="${esc(new URL('.', location.href).href)}" target="_blank">
+<style>body{margin:0;font-family:'Hind Siliguri',sans-serif;color:#111;background:#fff}#w{display:flow-root;padding:12px}img,video,iframe{max-width:100%}</style>
+<div id="w">${DATA.blocks[i].html || ''}</div>
+<script>const s=()=>parent.postMessage({block:${Number(i)},h:Math.ceil(document.getElementById('w').getBoundingClientRect().height)},'*');
+new ResizeObserver(s).observe(document.getElementById('w'));addEventListener('load',s);<\/script>`;
+  });
+}
+addEventListener('message', e => {
+  const f = document.querySelector(`iframe[data-block="${Number(e.data?.block)}"]`);
+  if (f && e.source === f.contentWindow) f.style.height = Math.min(Math.max(Number(e.data.h) || 0, 40), 3000) + 'px';
+});
+
+function render() {
+  const s = DATA.shop;
+  const cats = DATA.categories.filter(c => c.active).map(c => ({...c, items: DATA.products.filter(p => p.active && p.cat === c.id)})).filter(c => c.items.length);
+  const offers = DATA.offers.filter(isLive);
+  const words = String(s.name || '').split(' ');
+  const wa = en(s.whatsapp).replace(/\D/g, '');
+  const links = [
+    s.phone && `<a href="tel:${esc(en(s.phone).replace(/[^\d+]/g, ''))}">📞 কল করুন</a>`,
+    wa && `<a href="https://wa.me/${wa.startsWith('0') ? '88' + wa : wa}" target="_blank" rel="noopener">💬 হোয়াটসঅ্যাপ</a>`,
+    safeUrl(s.facebook) && `<a href="${esc(safeUrl(s.facebook))}" target="_blank" rel="noopener">👍 ফেসবুক</a>`,
+    safeUrl(s.map) && `<a href="${esc(safeUrl(s.map))}" target="_blank" rel="noopener">📍 ম্যাপ</a>`
+  ].filter(Boolean).join('');
+  document.title = `${s.name || ''} - ডিজিটাল মেনু`;
+  document.getElementById('app').innerHTML = `
+  ${preview ? '<div class="preview">প্রিভিউ - এখনো পাবলিশ হয়নি</div>' : ''}
+  <header class="wrap"><div class="logo">☕<span>${words.map(esc).join('<br>')}</span></div>
+    <h1>${esc(words[0])} <span>${esc(words.slice(1).join(' '))}</span></h1>
+    <div class="sub">${esc(s.sub)}</div><div class="addr">📍 ${esc(s.address)}</div>
+    ${s.hours ? `<div class="addr">🕒 ${esc(s.hours)}</div>` : ''}<div class="tag">${esc(s.tagline)}</div>
+    ${links ? `<div class="links">${links}</div>` : ''}</header>
+  <div class="wrap">
+    ${DATA.notices.filter(isLive).map(n => `<div class="notice">📢 ${esc(n.text)}</div>`).join('')}
+    ${offers.length ? `<section><h2>🎁 অফার</h2><div class="offers ${offers.length > 1 ? 'many' : ''}">${offers.map(o => `<article class="offer">
+      ${o.image ? img(o.image, '', o.title) : ''}<div><h3>${esc(o.title)}</h3>${esc(o.text)}
+      ${o.price ? `<div class="price" style="padding:0">${o.oldPrice ? `<del>${bn(o.oldPrice)}</del>` : ''}${bn(o.price)} টাকা</div>` : ''}
+      ${o.end ? `<small>${bnDate(o.end)} পর্যন্ত</small>` : ''}</div></article>`).join('')}</div></section>` : ''}
+    ${blocksHtml('top')}
+  </div>
+  <nav><div class="wrap"><input id="q" type="search" placeholder="🔍 খাবার খুঁজুন..." aria-label="খাবার খুঁজুন">
+    <div class="chips">${cats.map(c => `<a href="#c-${esc(c.id)}">${esc(c.name)}</a>`).join('')}</div></div></nav>
+  <main class="wrap">${cats.map(c => `<section class="cat" id="c-${esc(c.id)}"><h2>${esc(c.name)}</h2><div class="box"><div class="grid">${c.items.map(productCard).join('')}</div></div></section>`).join('')}
+    <p class="empty" id="none" hidden>এই নামে কোনো খাবার পাওয়া যায়নি</p></main>
+  <div class="wrap">${blocksHtml('bottom')}</div>
+  <footer class="wrap">${esc(s.footer)}<b>GOOD FOOD · GOOD MOOD</b></footer>`;
+  fillFrames();
+  document.getElementById('q').oninput = e => {
+    const q = e.target.value.trim().toLowerCase().normalize('NFC'); let any = false;
+    document.querySelectorAll('.cat').forEach(sec => {
+      const whole = sec.querySelector('h2').textContent.toLowerCase().normalize('NFC').includes(q); let n = 0;
+      sec.querySelectorAll('.item').forEach(it => { const ok = whole || it.querySelector('.name').textContent.toLowerCase().normalize('NFC').includes(q); it.hidden = !ok; it.style.display = ok ? '' : 'none'; n += ok; });
+      sec.hidden = !n; any = any || n > 0;
+    });
+    document.getElementById('none').hidden = any;
+  };
+}
+
+const zoom = document.getElementById('zoom');
+document.addEventListener('click', e => { if (e.target.matches('[data-zoom]')) { zoom.firstElementChild.src = e.target.src; zoom.style.display = 'flex'; } });
+zoom.onclick = () => zoom.style.display = 'none';
+
+async function load() {
+  try {
+    const draft = preview && store.get('ka_draft');
+    let text;
+    if (draft) text = JSON.stringify(draft.data);
+    else { const r = await fetch('data.json?t=' + Date.now(), {cache: 'no-store'}); if (!r.ok) throw 0; text = await r.text(); }
+    if (text === lastText) return;
+    DATA = normalize(JSON.parse(text)); lastText = text; render();
+  } catch {
+    if (!lastText) document.getElementById('app').innerHTML = '<p class="empty">মেনু লোড করা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</p>';
+  }
+}
+load();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !document.getElementById('q')?.value) load(); });
+</script>
+</body>
+</html>
