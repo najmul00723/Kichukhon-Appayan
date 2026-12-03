@@ -119,6 +119,11 @@ async function publish() {
       item.image = `images/up-${uid()}.jpg`;
       tree.push({path: item.image, mode: '100644', type: 'blob', sha: blob.sha});
     }
+    if (copy.shop.logo?.startsWith('data:')) {
+      const blob = await gh('/git/blobs', {method: 'POST', body: {content: copy.shop.logo.split(',')[1], encoding: 'base64'}});
+      copy.shop.logo = `images/logo-${uid()}.png`;
+      tree.push({path: copy.shop.logo, mode: '100644', type: 'blob', sha: blob.sha});
+    }
     const text = JSON.stringify(copy, null, 1);
     tree.push({path: 'data.json', mode: '100644', type: 'blob', content: text});
     const t = await gh('/git/trees', {method: 'POST', body: {base_tree: commit.tree.sha, tree}});
@@ -145,8 +150,8 @@ function changed() {
 }
 
 /* ---------- তালিকা ---------- */
-const TABS = {products: '🍔 প্রোডাক্ট', categories: '📂 ক্যাটাগরি', offers: '🎁 অফার', notices: '📢 নোটিশ', blocks: '🖼️ প্রমো/HTML', shop: '🏪 দোকান', qr: '🔳 QR কোড', backup: '💾 ব্যাকআপ'};
-const ADD = {products: 'নতুন প্রোডাক্ট', categories: 'নতুন ক্যাটাগরি', offers: 'নতুন অফার', notices: 'নতুন নোটিশ', blocks: 'নতুন প্রমো ছবি / HTML'};
+const TABS = {products: '🍔 প্রোডাক্ট', categories: '📂 ক্যাটাগরি', offers: '🎁 অফার/ক্যাম্পেইন', notices: '📢 নোটিশ', blocks: '🖼️ প্রমো/HTML', shop: '🏪 দোকান', qr: '🔳 QR কোড', backup: '💾 ব্যাকআপ'};
+const ADD = {products: 'নতুন প্রোডাক্ট', categories: 'নতুন ক্যাটাগরি', offers: 'নতুন অফার / ক্যাম্পেইন', notices: 'নতুন নোটিশ', blocks: 'নতুন প্রমো ছবি / HTML'};
 const catName = id => D.categories.find(c => c.id === id)?.name || 'ক্যাটাগরি নেই';
 
 function rowHtml(item) {
@@ -227,7 +232,7 @@ const dates = [['start', 'শুরুর তারিখ (ঐচ্ছিক)',
 const FIELDS = {
   products: [['name', 'নাম', 'text', true], ['cat', 'ক্যাটাগরি', 'cat'], ['price', 'দাম (টাকা)', 'num', true], ['oldPrice', 'আগের দাম - কেটে দেখাবে (ঐচ্ছিক)', 'num'], ['desc', 'ছোট বর্ণনা (ঐচ্ছিক)', 'text'], ['badge', 'ব্যাজ, যেমন: নতুন / জনপ্রিয়', 'text'], ['image', 'ছবি', 'image']],
   categories: [['name', 'ক্যাটাগরির নাম', 'text', true]],
-  offers: [['title', 'অফারের শিরোনাম', 'text', true], ['text', 'বিস্তারিত', 'area'], ['price', 'অফার মূল্য (ঐচ্ছিক)', 'num'], ['oldPrice', 'আগের দাম (ঐচ্ছিক)', 'num'], ['image', 'অফারের ছবি', 'image'], ...dates],
+  offers: [['title', 'অফার / ক্যাম্পেইনের শিরোনাম', 'text', true], ['show', 'কোথায় দেখাবে', 'show'], ['text', 'বিস্তারিত', 'area'], ['price', 'অফার মূল্য (ঐচ্ছিক)', 'num'], ['oldPrice', 'আগের দাম (ঐচ্ছিক)', 'num'], ['image', 'অফারের ছবি', 'image'], ...dates],
   notices: [['text', 'নোটিশ / আপডেট লেখা', 'area', true], ...dates],
   blocks: [['type', 'ধরন', 'type'], ['title', 'শিরোনাম (ঐচ্ছিক)', 'text'], ['position', 'কোথায় দেখাবে', 'pos'], ['image', 'প্রমোশনাল ছবি', 'image'], ['link', 'ছবিতে চাপলে যে লিংক খুলবে (ঐচ্ছিক)', 'text'], ['html', 'HTML কোড', 'code'], ...dates]
 };
@@ -245,6 +250,7 @@ function edit(item) {
     else if (type === 'code') c = `<textarea class="code" name="${k}" spellcheck="false" placeholder="<h2 style='text-align:center'>আজকের বিশেষ অফার</h2>">${esc(v)}</textarea><iframe id="live" sandbox="allow-scripts" title="প্রিভিউ" style="width:100%;height:180px;border:1px dashed #aaa;border-radius:10px;margin-top:6px"></iframe>`;
     else if (type === 'cat') c = `<select name="${k}">${opts(D.categories.map(x => [x.id, x.name]), v)}</select>`;
     else if (type === 'type') c = `<select name="${k}">${opts([['image', 'ছবি'], ['html', 'HTML কোড']], v)}</select>`;
+    else if (type === 'show') c = `<select name="${k}">${opts([['popup', 'মেনু খুলতেই পপ-আপ + মেনুর উপরে'], ['popuponly', 'শুধু পপ-আপ'], ['top', 'শুধু মেনুর উপরে'], ['bottom', 'শুধু মেনুর নিচে']], v || 'popup')}</select>`;
     else if (type === 'pos') c = `<select name="${k}">${opts([['top', 'মেনুর উপরে'], ['bottom', 'মেনুর নিচে']], v)}</select>`;
     else if (type === 'image') c = `<img class="thumb" id="thumb" alt="" ${v ? `src="${esc(v)}"` : 'hidden'}><input type="file" accept="image/*" id="file"><button type="button" id="noimg" class="danger" style="margin-top:6px">ছবি সরান</button>`;
     else c = `<input name="${k}" type="${type === 'date' ? 'date' : 'text'}" ${type === 'num' ? 'inputmode="numeric"' : ''} value="${esc(v)}" ${r}>`;
@@ -291,18 +297,24 @@ function edit(item) {
 }
 
 // বড় ছবি ছোট করে নেওয়া, যাতে মেনু দ্রুত খোলে
-async function shrink(file, max) {
+async function shrink(file, max, png) {
   const bmp = await createImageBitmap(file);
   const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
-  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', .82);
+  const x = c.getContext('2d'); if (!png) { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+  x.drawImage(bmp, 0, 0, c.width, c.height);
+  return png ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .82);
 }
 
 /* ---------- দোকান, QR, ব্যাকআপ ---------- */
 function shopTab(v) {
   const F = [['name', 'দোকানের নাম'], ['sub', 'নামের নিচের লেখা'], ['address', 'ঠিকানা'], ['tagline', 'স্লোগান'], ['hours', 'খোলার সময়'], ['phone', 'ফোন নম্বর'], ['whatsapp', 'হোয়াটসঅ্যাপ নম্বর'], ['facebook', 'ফেসবুক পেজ লিংক (https://...)'], ['map', 'গুগল ম্যাপ লিংক (https://...)'], ['footer', 'নিচের লেখা']];
-  v.innerHTML = `<form class="card" id="sf">${F.map(([k, l]) => `<label>${l}</label><input name="${k}" value="${esc(D.shop[k])}">`).join('')}<div class="end"><button class="primary">সেভ</button></div></form>`;
+  v.innerHTML = `<form class="card" id="sf">${F.map(([k, l]) => `<label>${l}</label><input name="${k}" value="${esc(D.shop[k])}">`).join('')}<div class="end"><button class="primary">সেভ</button></div></form>
+  <div class="card"><label>লোগো (ট্রান্সপারেন্ট PNG ভালো)</label>${(D.shop.logo ?? 'logo.png') ? `<img class="thumb" style="background:#111;padding:8px" src="${esc(D.shop.logo ?? 'logo.png')}" alt="লোগো">` : '<p class="hint">লোগো বন্ধ আছে, নাম লেখা দেখাবে।</p>'}
+  <input type="file" accept="image/png,image/webp,image/jpeg" id="logof"><div class="end"><button id="logooff" class="danger">লোগো সরান</button><button id="logodef">মূল লোগো</button></div></div>`;
+  $('#logof').onchange = async e => { if (!e.target.files[0]) return; try { D.shop.logo = await shrink(e.target.files[0], 800, true); changed(); } catch { alert('ছবিটি পড়া গেল না'); } };
+  $('#logooff').onclick = () => { D.shop.logo = ''; changed(); };
+  $('#logodef').onclick = () => { delete D.shop.logo; changed(); };
   $('#sf').onsubmit = e => { e.preventDefault(); F.forEach(([k]) => D.shop[k] = e.target.elements[k].value.trim()); changed(); };
 }
 
@@ -311,6 +323,7 @@ function qrTab(v) {
   v.innerHTML = `<div class="card"><label>মেনুর ঠিকানা (লিংক)</label><input id="url" value="${esc(url)}">
     <p class="hint" id="warn"></p><canvas id="cv" width="1200" height="1700"></canvas>
     <div class="end"><button class="primary" id="dl">প্রিন্টের জন্য ডাউনলোড (PNG)</button></div></div>`;
+  const logoImg = new Image();
   const draw = () => {
     const u = $('#url').value.trim(), c = $('#cv'), x = c.getContext('2d');
     $('#warn').textContent = /^https:\/\//.test(u) && !/localhost|127\.0\.0\.1/.test(u) ? 'প্রিন্টের আগে নিজের ফোনে স্ক্যান করে দেখে নিন।' : '⚠️ এটা অনলাইন ঠিকানা নয়। GitHub Pages-এর https লিংক বসান।';
@@ -321,8 +334,13 @@ function qrTab(v) {
     for (let t = 2; t <= 20 && !ok; t++) { try { qr = new QRCodeLib(t, QRLevel.M); qr.addData(unescape(encodeURIComponent(u))); qr.make(); ok = true; } catch {} }
     x.fillStyle = '#111'; x.fillRect(0, 0, 1200, 1700); x.textAlign = 'center';
     const font = (s, w = 700) => x.font = `${w} ${s}px 'Hind Siliguri','Noto Sans Bengali',sans-serif`;
-    x.fillStyle = '#ffc928'; font(100); x.fillText(D.shop.name || '', 600, 180, 1100);
-    x.fillStyle = '#fff'; font(54, 600); x.fillText(D.shop.sub || '', 600, 270, 1100);
+    if (logoImg.complete && logoImg.naturalWidth) {
+      const k = Math.min(900 / logoImg.naturalWidth, 300 / logoImg.naturalHeight), w = logoImg.naturalWidth * k, h = logoImg.naturalHeight * k;
+      x.drawImage(logoImg, 600 - w / 2, 175 - h / 2, w, h);
+    } else {
+      x.fillStyle = '#ffc928'; font(100); x.fillText(D.shop.name || '', 600, 180, 1100);
+      x.fillStyle = '#fff'; font(54, 600); x.fillText(D.shop.sub || '', 600, 270, 1100);
+    }
     x.fillStyle = '#fff'; x.beginPath(); x.roundRect(150, 340, 900, 900, 40); x.fill();
     if (ok) {
       const n = qr.getModuleCount(), m = Math.floor(900 / (n + 8)), o = 600 - n * m / 2, oy = 790 - n * m / 2;
@@ -336,6 +354,8 @@ function qrTab(v) {
   };
   $('#url').oninput = () => { store.set('ka_url', $('#url').value.trim()); draw(); };
   $('#dl').onclick = () => $('#cv').toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'menu-qr.png'; a.click(); });
+  logoImg.onload = () => $('#cv') && draw();
+  const src = D.shop.logo ?? 'logo.png'; if (src) logoImg.src = src;
   draw(); document.fonts?.load("700 40px 'Hind Siliguri'", 'মেনু').then(() => $('#cv') && draw()).catch(() => {});
 }
 

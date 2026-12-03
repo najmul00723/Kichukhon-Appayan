@@ -40,7 +40,7 @@ input{width:100%;font:inherit;background:var(--card);color:var(--t);border:1px s
 .offer{flex:0 0 100%;scroll-snap-align:start;background:linear-gradient(140deg,#3a2c00,#1b1b1b);border:2px solid var(--y);border-radius:16px;overflow:hidden}
 .offers.many .offer{flex-basis:86%}
 .offer img{width:100%;display:block;max-height:420px;object-fit:contain;background:#000;cursor:zoom-in}
-.offer div{padding:12px 15px;white-space:pre-line}.offer h3{color:var(--y);font-size:22px}
+.offer div{padding:12px 15px}.offer p{white-space:pre-line}.offer h3{color:var(--y);font-size:22px}
 .offer small{color:var(--m);display:block}
 .block{margin:16px 0}.block h3{color:var(--y);margin-bottom:6px}
 .block img{width:100%;display:block;border-radius:14px;cursor:zoom-in}
@@ -49,11 +49,24 @@ footer{text-align:center;padding:26px 0 40px;color:var(--m)}footer b{display:blo
 #zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:16px;z-index:20;cursor:zoom-out}
 #zoom img{max-width:100%;max-height:100%;border-radius:12px;background:#fff}
 .preview{background:#e5322d;text-align:center;padding:6px;font-weight:600}
+.brand{width:min(250px,70%);display:block;margin:0 auto 6px}
+#pop{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:15;display:flex;align-items:center;justify-content:center;padding:14px}
+#pop[hidden]{display:none}
+.popbox{width:min(440px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px}
+.close{align-self:flex-end;font:inherit;font-weight:700;border:0;border-radius:30px;padding:7px 18px;background:#fff;color:#111;cursor:pointer}
+.popbox .slider{overflow-y:auto;min-height:0}
+.popbox .offer img{max-height:58vh}
+.offers{align-items:flex-start;scrollbar-width:none}.offers .offer{flex-basis:100%}
+.dots{display:flex;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.dots button{width:34px;height:34px;border-radius:50%;border:1px solid var(--y);background:transparent;color:var(--y);font:inherit;font-weight:700;cursor:pointer}
+.dots button.on{background:var(--y);color:#111}
+.hintline{text-align:center;color:var(--m);font-size:13px}
 .empty{text-align:center;color:var(--m);padding:40px 0}
 </style>
 </head>
 <body>
 <div id="app"><p class="empty">মেনু লোড হচ্ছে...</p></div>
+<div id="pop" hidden></div>
 <div id="zoom"><img alt=""></div>
 <script src="common.js"></script>
 <script>
@@ -68,6 +81,35 @@ function productCard(p) {
     ${p.image ? img(p.image, 'pic', p.name) : '<div class="pic nopic">🍽️</div>'}
     <div class="name">${esc(p.name)}</div>${p.desc ? `<div class="desc">${esc(p.desc)}</div>` : ''}
     <div class="price">${p.oldPrice ? `<del>${bn(p.oldPrice)}</del>` : ''}${bn(p.price)} টাকা</div></article>`;
+}
+
+// একাধিক ক্যাম্পেইন: স্লাইড করা যায়, নম্বরে চাপলেও যায়
+function slider(list) {
+  if (!list.length) return '';
+  return `<div class="slider"><div class="offers">${list.map(o => `<article class="offer">
+    ${o.image ? img(o.image, '', o.title) : ''}<div><h3>${esc(o.title)}</h3>${o.text ? `<p>${esc(o.text)}</p>` : ''}
+    ${o.price ? `<div class="price" style="padding:0">${o.oldPrice ? `<del>${bn(o.oldPrice)}</del>` : ''}${bn(o.price)} টাকা</div>` : ''}
+    ${o.end ? `<small>${bnDate(o.end)} পর্যন্ত</small>` : ''}</div></article>`).join('')}</div>
+    ${list.length > 1 ? `<div class="dots">${list.map((o, i) => `<button type="button" data-go="${i}" class="${i ? '' : 'on'}">${bn(i + 1)}</button>`).join('')}</div>
+    <p class="hintline">মোট ${bn(list.length)}টি অফার · পাশে সরান বা নম্বরে চাপুন</p>` : ''}</div>`;
+}
+function wireSliders() {
+  document.querySelectorAll('.slider').forEach(s => {
+    const track = s.querySelector('.offers');
+    const step = () => track.clientWidth + 12;
+    track.onscroll = () => { const n = Math.round(track.scrollLeft / step()); s.querySelectorAll('[data-go]').forEach((b, i) => b.classList.toggle('on', i === n)); };
+    s.querySelectorAll('[data-go]').forEach(b => b.onclick = () => track.scrollTo({left: b.dataset.go * step(), behavior: 'smooth'}));
+  });
+}
+let popped = false;
+function showPopup(list) {
+  const pop = document.getElementById('pop');
+  if (popped && pop.hidden) return;
+  popped = true;
+  if (!list.length) { pop.hidden = true; document.body.style.overflow = ''; return; }
+  pop.innerHTML = `<div class="popbox" role="dialog" aria-modal="true" aria-label="অফার"><button type="button" class="close">✕ মেনু দেখুন</button>${slider(list)}</div>`;
+  pop.hidden = false; document.body.style.overflow = 'hidden';
+  pop.querySelector('.close').onclick = () => { pop.hidden = true; document.body.style.overflow = ''; };
 }
 
 function blocksHtml(pos) {
@@ -100,6 +142,9 @@ function render() {
   const s = DATA.shop;
   const cats = DATA.categories.filter(c => c.active).map(c => ({...c, items: DATA.products.filter(p => p.active && p.cat === c.id)})).filter(c => c.items.length);
   const offers = DATA.offers.filter(isLive);
+  const at = (...p) => offers.filter(o => p.includes(o.show || 'popup'));
+  const offerSection = list => list.length ? `<section><h2>🎁 অফার ও ক্যাম্পেইন</h2>${slider(list)}</section>` : '';
+  const logo = s.logo ?? 'logo.png';
   const words = String(s.name || '').split(' ');
   const wa = en(s.whatsapp).replace(/\D/g, '');
   const links = [
@@ -111,26 +156,25 @@ function render() {
   document.title = `${s.name || ''} - ডিজিটাল মেনু`;
   document.getElementById('app').innerHTML = `
   ${preview ? '<div class="preview">প্রিভিউ - এখনো পাবলিশ হয়নি</div>' : ''}
-  <header class="wrap"><div class="logo">☕<span>${words.map(esc).join('<br>')}</span></div>
-    <h1>${esc(words[0])} <span>${esc(words.slice(1).join(' '))}</span></h1>
-    <div class="sub">${esc(s.sub)}</div><div class="addr">📍 ${esc(s.address)}</div>
+  <header class="wrap">${logo ? `<h1><img class="brand" src="${esc(logo)}" alt="${esc(s.name)} ${esc(s.sub)}"></h1>` : `<div class="logo">☕<span>${words.map(esc).join('<br>')}</span></div>
+    <h1>${esc(words[0])} <span>${esc(words.slice(1).join(' '))}</span></h1><div class="sub">${esc(s.sub)}</div>`}
+    <div class="addr">📍 ${esc(s.address)}</div>
     ${s.hours ? `<div class="addr">🕒 ${esc(s.hours)}</div>` : ''}<div class="tag">${esc(s.tagline)}</div>
     ${links ? `<div class="links">${links}</div>` : ''}</header>
   <div class="wrap">
     ${DATA.notices.filter(isLive).map(n => `<div class="notice">📢 ${esc(n.text)}</div>`).join('')}
-    ${offers.length ? `<section><h2>🎁 অফার</h2><div class="offers ${offers.length > 1 ? 'many' : ''}">${offers.map(o => `<article class="offer">
-      ${o.image ? img(o.image, '', o.title) : ''}<div><h3>${esc(o.title)}</h3>${esc(o.text)}
-      ${o.price ? `<div class="price" style="padding:0">${o.oldPrice ? `<del>${bn(o.oldPrice)}</del>` : ''}${bn(o.price)} টাকা</div>` : ''}
-      ${o.end ? `<small>${bnDate(o.end)} পর্যন্ত</small>` : ''}</div></article>`).join('')}</div></section>` : ''}
+    ${offerSection(at('popup', 'top'))}
     ${blocksHtml('top')}
   </div>
   <nav><div class="wrap"><input id="q" type="search" placeholder="🔍 খাবার খুঁজুন..." aria-label="খাবার খুঁজুন">
     <div class="chips">${cats.map(c => `<a href="#c-${esc(c.id)}">${esc(c.name)}</a>`).join('')}</div></div></nav>
   <main class="wrap">${cats.map(c => `<section class="cat" id="c-${esc(c.id)}"><h2>${esc(c.name)}</h2><div class="box"><div class="grid">${c.items.map(productCard).join('')}</div></div></section>`).join('')}
     <p class="empty" id="none" hidden>এই নামে কোনো খাবার পাওয়া যায়নি</p></main>
-  <div class="wrap">${blocksHtml('bottom')}</div>
+  <div class="wrap">${offerSection(at('bottom'))}${blocksHtml('bottom')}</div>
   <footer class="wrap">${esc(s.footer)}<b>GOOD FOOD · GOOD MOOD</b></footer>`;
   fillFrames();
+  showPopup(at('popup', 'popuponly'));
+  wireSliders();
   document.getElementById('q').oninput = e => {
     const q = e.target.value.trim().toLowerCase().normalize('NFC'); let any = false;
     document.querySelectorAll('.cat').forEach(sec => {
