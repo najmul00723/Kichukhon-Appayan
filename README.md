@@ -6,8 +6,8 @@
 3. repository-তে "uploading an existing file" চাপুন। ভেতরের সব ফাইল ও images ফোল্ডার টেনে ছেড়ে দিন (zip নয়), তারপর Commit changes।
 4. Settings → Pages → Source: Deploy from a branch → Branch: main, /(root) → Save।
 5. কয়েক মিনিট পর ঠিকানা:
-   - মেনু: https://আপনার-ইউজারনেম.github.io/menu/
-   - অ্যাডমিন: https://আপনার-ইউজারনেম.github.io/menu/admin.html
+   • কাস্টমার মেনু: https://najmul00723.github.io/Kichukhon-Appayan/
+• অ্যাডমিন প্যানেল: https://najmul00723.github.io/Kichukhon-Appayan/admin.html
 
 ## অ্যাডমিনে লগইন
 অ্যাডমিন পেজেই Token বানানোর ধাপ লেখা আছে। Token-ই পাসওয়ার্ড, কাউকে দেবেন না।
